@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  color       String   @default("#3b82f6")
+  icon        String?
+  isTimeTracked Boolean  @default(true)
+  isArchived  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  dailyPlans  DailyPlan[]
+}
+
+model DailyPlan {
+  id             String   @id @default(cuid())
+  date           DateTime
+  activityId     String
+  activity       Activity @relation(fields: [activityId], references: [id])
+  expectedMinutes Int      @default(0)
+  isCompleted    Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  timeEntries    TimeEntry[]
+
+  @@unique([date, activityId])
+}
+
+model TimeEntry {
+  id          String   @id @default(cuid())
+  dailyPlanId String
+  dailyPlan   DailyPlan @relation(fields: [dailyPlanId], references: [id], onDelete: Cascade)
+  
+  startTime   DateTime
+  endTime     DateTime?
+  durationMin Int      @default(0)
+  
+  isManual    Boolean  @default(false)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
