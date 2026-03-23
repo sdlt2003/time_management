@@ -100,7 +100,7 @@ export async function getGlobalStats() {
       let totalMinutes = 0
       for (const plan of act.dailyPlans) {
         for (const entry of plan.timeEntries) {
-          totalMinutes += entry.durationMin
+          totalMinutes += entry.durationMin || 0
         }
       }
       if (totalMinutes > 0) {

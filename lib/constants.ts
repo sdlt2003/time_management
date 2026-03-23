@@ -1,0 +1,1 @@
+export const DEFAULT_MINUTES = 60

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { createDailyPlan } from '@/app/actions'
+import { DEFAULT_MINUTES } from '@/lib/constants'
 
 type AddPlanModalProps = {
   availableActivities: any[]
@@ -19,7 +20,7 @@ export function AddPlanModal({ availableActivities }: AddPlanModalProps) {
         delete next[id]
       } else {
         const act = availableActivities.find(a => a.id === id)
-        next[id] = act?.isTimeTracked ? 60 : 0 // default expected minutes
+        next[id] = act?.isTimeTracked ? DEFAULT_MINUTES : 0 // default expected minutes
       }
       return next
     })

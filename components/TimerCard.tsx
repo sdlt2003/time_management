@@ -124,6 +124,19 @@ export function TimerCard({ plan }: TimerCardProps) {
           />
           <div>
             <h3 className="font-semibold text-lg text-slate-900">{plan.activity.name}</h3>
+            {plan.activity.tags && plan.activity.tags.length > 0 && (
+              <div className="flex flex-wrap gap-1 mt-1">
+                {plan.activity.tags.map((at: { tag: { id: string; name: string; color: string } }) => (
+                  <span 
+                    key={at.tag.id}
+                    className="px-2 py-0.5 rounded text-xs font-medium text-white"
+                    style={{ backgroundColor: at.tag.color }}
+                  >
+                    {at.tag.name}
+                  </span>
+                ))}
+              </div>
+            )}
             <p className="text-sm text-slate-500">
               {totalMinutes} / {plan.expectedMinutes} mins
             </p>

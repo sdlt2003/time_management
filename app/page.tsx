@@ -16,7 +16,15 @@ export default async function Home() {
       date: today 
     },
     include: {
-      activity: true,
+      activity: {
+        include: {
+          tags: {
+            include: {
+              tag: true
+            }
+          }
+        }
+      },
       timeEntries: true
     },
     orderBy: {
@@ -27,7 +35,14 @@ export default async function Home() {
   // If no plans for today, fetch all available activities and prompt the user to plan
   if (dailyPlans.length === 0) {
     const activities = await prisma.activity.findMany({
-      where: { isArchived: false }
+      where: { isArchived: false },
+      include: {
+        tags: {
+          include: {
+            tag: true
+          }
+        }
+      }
     })
     return <DailyPlanner activities={activities} />
   }
@@ -37,7 +52,14 @@ export default async function Home() {
   let totalTrackedMinutes = 0
 
   const allActivities = await prisma.activity.findMany({
-    where: { isArchived: false }
+    where: { isArchived: false },
+    include: {
+      tags: {
+        include: {
+          tag: true
+        }
+      }
+    }
   })
   const plannedActivityIds = new Set(dailyPlans.map(p => p.activityId))
   const availableActivities = allActivities.filter(a => !plannedActivityIds.has(a.id))
@@ -49,7 +71,7 @@ export default async function Home() {
     const runningEntry = plan.timeEntries.find(e => e.endTime === null)
     const completedEntries = plan.timeEntries.filter(e => e.endTime !== null)
     
-    trackedForPlan += completedEntries.reduce((acc, curr) => acc + curr.durationMin, 0)
+    trackedForPlan += completedEntries.reduce((acc, curr) => acc + (curr.durationMin || 0), 0)
     
     if (runningEntry) {
       const ms = Date.now() - new Date(runningEntry.startTime).getTime()

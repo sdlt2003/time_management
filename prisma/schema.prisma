@@ -10,6 +10,7 @@ datasource db {
 model Activity {
   id          String   @id @default(cuid())
   name        String   @unique
+  description String?
   color       String   @default("#3b82f6")
   icon        String?
   isTimeTracked Boolean  @default(true)
@@ -18,6 +19,7 @@ model Activity {
   updatedAt   DateTime @updatedAt
 
   dailyPlans  DailyPlan[]
+  tags        ActivityTag[]
 }
 
 model DailyPlan {
@@ -35,17 +37,34 @@ model DailyPlan {
   @@unique([date, activityId])
 }
 
-model TimeEntry {
-  id          String   @id @default(cuid())
-  dailyPlanId String
-  dailyPlan   DailyPlan @relation(fields: [dailyPlanId], references: [id], onDelete: Cascade)
-  
-  startTime   DateTime
-  endTime     DateTime?
-  durationMin Int      @default(0)
-  
-  isManual    Boolean  @default(false)
+model ActivityTag {
+  id         String   @id @default(cuid())
+  activityId String
+  tagId      String
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  tag        Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  @@unique([activityId, tagId])
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  color     String   @default("#3b82f6")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  activities ActivityTag[]
+}
+
+model TimeEntry {
+  id         String   @id @default(cuid())
+  dailyPlanId String
+  dailyPlan  DailyPlan @relation(fields: [dailyPlanId], references: [id], onDelete: Cascade)
+  startTime  DateTime
+  endTime    DateTime?
+  durationMin Int?
+  isManual   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
