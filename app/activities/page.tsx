@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Plus, Edit2, Trash2, ListTodo, Loader2 } from 'lucide-react'
 import TagSelector from '@/components/TagSelector'
 import GlobalStatsCharts from '@/components/GlobalStatsCharts'
+import { DEFAULT_MINUTES } from '@/lib/constants'
 
 type Activity = {
   id: string
@@ -90,14 +91,15 @@ export default function ActivitiesPage() {
 
   const saveExpectedMinutes = async () => {
     if (!todaysPlan) return
-    const newMinutes = parseInt(expectedMinutes) || 60
+    const newMinutes = parseInt(expectedMinutes)
+    const minutesToSave = isNaN(newMinutes) || newMinutes < 0 ? DEFAULT_MINUTES : newMinutes
     await fetch(`/api/daily-plans/${todaysPlan.id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ expectedMinutes: newMinutes })
+      body: JSON.stringify({ expectedMinutes: minutesToSave })
     })
     // Update local state
-    setTodaysPlan({ ...todaysPlan, expectedMinutes: newMinutes })
+    setTodaysPlan({ ...todaysPlan, expectedMinutes: minutesToSave })
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
